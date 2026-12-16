@@ -25,21 +25,65 @@
 
 > 只验证过 WiFi，**蓝牙（BT 5.4）未包含在本仓库**。
 
-## 快速开始
+## 安装
+
+### 方式一：发布版 .deb（推荐，已内置固件）
+
+从 [Releases](https://github.com/RenevanCode/mt7927-linux-dkms/releases/latest) 下载 `mt7927-68-dkms_1.0_all.deb`，**固件已打包在内**，不需要另外准备厂商驱动包：
 
 ```bash
-# 1. 依赖
-sudo apt install -y dkms build-essential "linux-headers-$(uname -r)" unzip
-
-# 2. 装固件（需自备厂商驱动包，见下方"固件"）
-sudo bash scripts/fetch-firmware.sh /path/to/DRV_WiFi_MTK_MT7925_MT7927_*.zip
-
-# 3. 安装驱动
-sudo bash scripts/install.sh
-
-# 4. 重启生效
+sudo dpkg -i mt7927-68-dkms_1.0_all.deb
 sudo reboot
 ```
+
+卸载：
+
+```bash
+sudo dpkg -r mt7927-68-dkms          # 保留固件
+sudo dpkg --purge mt7927-68-dkms     # 连固件一起删
+```
+
+### 方式二：源码 + 脚本
+
+```bash
+# 1. 取源码
+git clone https://github.com/RenevanCode/mt7927-linux-dkms
+cd mt7927-linux-dkms
+
+# 2. 依赖
+sudo apt install -y dkms build-essential "linux-headers-$(uname -r)" unzip
+
+# 3. 装固件（需自备厂商驱动包，见下方"固件"）
+sudo bash scripts/fetch-firmware.sh /path/to/DRV_WiFi_MTK_MT7925_MT7927_*.zip
+
+# 4. 安装驱动
+sudo bash scripts/install.sh
+
+# 5. 重启生效
+sudo reboot
+```
+
+### 方式三：纯源码包（DKMS 源码树）
+
+`mt7927-68-dkms.tar.gz` 不含固件，需先把固件放到 `/lib/firmware/mediatek/mt7927/`：
+
+```bash
+sudo tar xzf mt7927-68-dkms.tar.gz -C /usr/src   # 得到 /usr/src/mt7927-68-1.0
+sudo dkms add     -m mt7927-68 -v 1.0
+sudo dkms build   -m mt7927-68 -v 1.0
+sudo dkms install -m mt7927-68 -v 1.0 --force
+sudo depmod -a
+sudo reboot
+```
+
+卸载（方式二、三）：`sudo bash scripts/uninstall.sh`，或手工：
+
+```bash
+sudo dkms remove -m mt7927-68 -v 1.0 --all
+sudo depmod -a
+```
+
+### 验证
 
 重启后应出现 `wlp3s0`：
 
@@ -54,7 +98,7 @@ sudo iw dev wlp3s0 scan | head      # 验证能扫到热点
 
 ## 固件
 
-固件**不随本仓库分发**（版权归 MediaTek / 主板厂商所有）。两种获取方式：
+固件**不随本仓库源码分发**（版权归 MediaTek / 主板厂商所有）；只有发布版 `.deb` 里为了安装方便打包了一份。两种获取方式：
 
 1. **主板/整机厂商官网**的 WiFi 驱动包（推荐，固件按厂商打包，最匹配）
 2. MediaTek 通用驱动包（本仓库验证用的是 `DRV_WiFi_MTK_MT7925_MT7927_TP_W11_64_V5603998_20250709R.zip`）
