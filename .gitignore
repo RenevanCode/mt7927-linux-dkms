@@ -1,0 +1,27 @@
+# 编译中间产物
+*.o
+*.o.*
+*.ko
+*.mod
+*.mod.c
+*.a
+.*.cmd
+modules.order
+Module.symvers
+.tmp_versions/
+*.symvers
+
+# 固件二进制（版权原因不入库）
+firmware/*.bin
+firmware/*.zip
+
+# 打包产物
+*.deb
+*.tar.gz
+dist/
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+.DS_Store
