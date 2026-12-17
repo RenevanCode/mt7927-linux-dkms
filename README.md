@@ -31,19 +31,24 @@
 
 ### 方式一：发布版 .deb（推荐，已内置固件）
 
-从 [Releases](https://github.com/RenevanCode/mt7927-linux-dkms/releases/latest) 下载 `mt7927-68-dkms_1.0_all.deb`，**固件已打包在内**，不需要另外准备厂商驱动包：
+从 [Releases](https://github.com/RenevanCode/mt7927-linux-dkms/releases/latest) 下载 `mt7927-dkms_1.1_all.deb`，**WiFi 与蓝牙固件都已打包在内**，不需要另外准备厂商驱动包：
 
 ```bash
-sudo dpkg -i mt7927-68-dkms_1.0_all.deb
+sudo dpkg -i mt7927-dkms_1.1_all.deb
 sudo reboot
 ```
+
+这个包会同时注册两个 DKMS 模块：`mt7927-68`（WiFi）和 `mt7927-bt`（蓝牙）。
 
 卸载：
 
 ```bash
-sudo dpkg -r mt7927-68-dkms          # 保留固件
-sudo dpkg --purge mt7927-68-dkms     # 连固件一起删
+sudo dpkg -r mt7927-dkms          # 保留固件
+sudo dpkg --purge mt7927-dkms     # 连固件一起删
 ```
+
+> 旧版本 `mt7927-68-dkms_1.0_all.deb`（仅 WiFi）可直接用上面的命令覆盖安装，
+> 包内声明了 `Conflicts/Replaces: mt7927-68-dkms`，会自动替换。
 
 ### 方式二：源码 + 脚本
 
