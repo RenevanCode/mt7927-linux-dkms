@@ -54,6 +54,21 @@ echo "    扫到 $n 个 BSS"
 [ "$n" -gt 0 ]
 chk "可以扫描到无线网络" $?
 
+echo "== 7. 蓝牙模块来源"
+for m in btusb btmtk; do
+	p=$(modinfo -n "$m" 2>/dev/null)
+	echo "    $p"
+	echo "$p" | grep -q 'updates/dkms'
+	chk "$m 来自 DKMS 安装路径" $?
+done
+
+echo "== 8. 蓝牙控制器"
+hciconfig hci0 2>/dev/null | head -4 | sed 's/^/    /'
+hciconfig hci0 2>/dev/null | grep -q 'UP RUNNING'
+chk "hci0 处于 UP RUNNING" $?
+sudo dmesg 2>/dev/null | grep -q 'Device setup in'
+chk "蓝牙初始化完成（Device setup）" $?
+
 echo
 echo "结果：$ok 项通过，$fail 项失败"
 [ "$fail" = 0 ] || echo "失败项请参考 docs/troubleshooting.md"
